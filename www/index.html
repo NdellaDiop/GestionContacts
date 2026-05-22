@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+    <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: https://ssl.gstatic.com 'unsafe-eval' https://code.jquery.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://code.jquery.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdnjs.cloudflare.com; media-src *; img-src 'self' data: content:;" />
+
+    <title>Gestion des Contacts</title>
+
+    <!-- jQuery Mobile CSS -->
+    <link rel="stylesheet" href="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/index.css" />
+</head>
+<body>
+
+<!-- ===== PAGE: LISTE DES CONTACTS ===== -->
+<div data-role="page" id="page-liste">
+
+    <div data-role="header" data-position="fixed" data-theme="b">
+        <h1><i class="fa fa-address-book"></i> Contacts</h1>
+        <a href="#page-ajouter" data-icon="plus" class="ui-btn-right" data-transition="slide">Ajouter</a>
+    </div>
+
+    <div data-role="content">
+        <!-- Barre de recherche -->
+        <div class="search-container">
+            <input type="search" id="recherche-contact" placeholder="Rechercher un contact..." />
+        </div>
+
+        <!-- Statistiques -->
+        <div id="stats-bar" class="stats-bar">
+            <span id="nb-contacts">0 contact(s)</span>
+        </div>
+
+        <!-- Bouton charger contacts -->
+        <div id="zone-charger" class="zone-charger">
+            <a href="#" id="btn-charger" class="ui-btn ui-btn-b ui-corner-all ui-shadow">
+                <i class="fa fa-refresh"></i> Charger les contacts
+            </a>
+        </div>
+
+        <!-- Message vide -->
+        <div id="msg-vide" class="msg-vide ui-corner-all" style="display:none;">
+            <i class="fa fa-users fa-3x"></i>
+            <p>Aucun contact trouvé.</p>
+        </div>
+
+        <!-- Liste des contacts -->
+        <ul id="liste-contacts" data-role="listview" data-filter="false" data-inset="true" class="liste-contacts">
+        </ul>
+    </div>
+
+    <div data-role="footer" data-position="fixed" data-theme="b">
+        <div data-role="navbar">
+            <ul>
+                <li><a href="#page-liste" class="ui-btn-active" data-icon="home">Accueil</a></li>
+                <li><a href="#page-ajouter" data-icon="plus">Nouveau</a></li>
+                <li><a href="#page-apropos" data-icon="info">À propos</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Popup actions rapides sur un contact -->
+    <div data-role="popup" id="popup-actions-contact" class="ui-corner-all" data-overlay-theme="a">
+        <div data-role="header" data-theme="b">
+            <h1 id="popup-action-nom"></h1>
+        </div>
+        <div data-role="content" style="padding:0;min-width:250px;">
+            <ul data-role="listview">
+                <li><a href="#" id="action-voir-detail"><i class="fa fa-eye action-icone"></i> Voir les détails</a></li>
+                <li><a href="#" id="action-modifier-liste"><i class="fa fa-edit action-icone action-icone-edit"></i> Modifier</a></li>
+                <li><a href="#" id="action-supprimer-liste"><i class="fa fa-trash action-icone action-icone-delete"></i> Supprimer</a></li>
+            </ul>
+            <div style="padding:8px 10px;">
+                <a href="#" data-rel="back" class="ui-btn ui-corner-all ui-shadow">Annuler</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup confirmation suppression depuis liste -->
+    <div data-role="popup" id="popup-confirmer-liste" data-theme="b" class="ui-corner-all">
+        <div data-role="header" data-theme="b">
+            <h1>Confirmation</h1>
+        </div>
+        <div data-role="content">
+            <p id="popup-msg-liste">Voulez-vous supprimer ce contact ?</p>
+            <a href="#" id="popup-liste-oui" class="ui-btn ui-corner-all ui-shadow ui-btn-b ui-btn-inline">Oui</a>
+            <a href="#" data-rel="back" class="ui-btn ui-corner-all ui-shadow ui-btn-inline">Non</a>
+        </div>
+    </div>
+</div>
+
+<!-- ===== PAGE: AJOUTER UN CONTACT ===== -->
+<div data-role="page" id="page-ajouter">
+
+    <div data-role="header" data-theme="b">
+        <a href="#page-liste" data-icon="back" data-rel="back">Retour</a>
+        <h1><i class="fa fa-user-plus"></i> Nouveau Contact</h1>
+    </div>
+
+    <div data-role="content">
+        <form id="form-ajouter">
+            <div class="form-avatar">
+                <div class="avatar-cercle" id="avatar-ajouter">
+                    <i class="fa fa-user fa-3x"></i>
+                </div>
+            </div>
+
+            <div data-role="fieldcontain">
+                <fieldset data-role="controlgroup">
+                    <legend>Informations personnelles</legend>
+                    <div class="champ-groupe">
+                        <label for="add-prenom">Prénom</label>
+                        <input type="text" id="add-prenom" placeholder="Prénom" />
+                    </div>
+                    <div class="champ-groupe">
+                        <label for="add-nom">Nom</label>
+                        <input type="text" id="add-nom" placeholder="Nom de famille" />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div data-role="fieldcontain">
+                <fieldset data-role="controlgroup">
+                    <legend>Coordonnées</legend>
+                    <div class="champ-groupe">
+                        <label for="add-tel-mobile">Téléphone mobile</label>
+                        <input type="tel" id="add-tel-mobile" placeholder="+237 6XX XX XX XX" />
+                    </div>
+                    <div class="champ-groupe">
+                        <label for="add-tel-fixe">Téléphone fixe</label>
+                        <input type="tel" id="add-tel-fixe" placeholder="+237 2XX XX XX XX" />
+                    </div>
+                    <div class="champ-groupe">
+                        <label for="add-email">Email</label>
+                        <input type="email" id="add-email" placeholder="email@exemple.com" />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div data-role="fieldcontain">
+                <fieldset data-role="controlgroup">
+                    <legend>Adresse</legend>
+                    <div class="champ-groupe">
+                        <label for="add-adresse">Adresse</label>
+                        <input type="text" id="add-adresse" placeholder="Rue, Ville, Pays" />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div data-role="fieldcontain">
+                <fieldset data-role="controlgroup">
+                    <legend>Organisation</legend>
+                    <div class="champ-groupe">
+                        <label for="add-organisation">Organisation / Entreprise</label>
+                        <input type="text" id="add-organisation" placeholder="Nom de l'entreprise" />
+                    </div>
+                    <div class="champ-groupe">
+                        <label for="add-poste">Poste / Titre</label>
+                        <input type="text" id="add-poste" placeholder="Directeur, Ingénieur..." />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="btn-actions">
+                <button type="submit" class="ui-btn ui-btn-b ui-corner-all ui-shadow btn-sauvegarder">
+                    <i class="fa fa-save"></i> Sauvegarder
+                </button>
+                <button type="reset" class="ui-btn ui-corner-all ui-shadow btn-effacer">
+                    <i class="fa fa-times"></i> Effacer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== PAGE: DÉTAIL D'UN CONTACT ===== -->
+<div data-role="page" id="page-detail">
+
+    <div data-role="header" data-theme="b">
+        <a href="#page-liste" data-icon="back" data-rel="back">Retour</a>
+        <h1 id="detail-titre">Contact</h1>
+        <a href="#" id="btn-modifier-header" data-icon="edit" class="ui-btn-right">Modifier</a>
+    </div>
+
+    <div data-role="content">
+        <!-- Avatar et nom -->
+        <div class="detail-header">
+            <div class="avatar-cercle avatar-grand" id="avatar-detail">
+                <span id="detail-initiales"></span>
+            </div>
+            <h2 id="detail-nom-complet"></h2>
+            <p id="detail-organisation" class="detail-org"></p>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="actions-rapides">
+            <a href="#" id="action-appel" class="btn-action btn-appel">
+                <i class="fa fa-phone"></i><br/>Appeler
+            </a>
+            <a href="#" id="action-sms" class="btn-action btn-sms">
+                <i class="fa fa-comment"></i><br/>SMS
+            </a>
+            <a href="#" id="action-email" class="btn-action btn-email">
+                <i class="fa fa-envelope"></i><br/>Email
+            </a>
+        </div>
+
+        <!-- Informations détaillées -->
+        <ul data-role="listview" data-inset="true" id="detail-infos" class="detail-liste">
+        </ul>
+
+        <!-- Boutons modifier / supprimer -->
+        <div class="btn-actions">
+            <a href="#" id="btn-modifier" class="ui-btn ui-btn-b ui-corner-all ui-shadow">
+                <i class="fa fa-edit"></i> Modifier
+            </a>
+            <a href="#" id="btn-supprimer" class="ui-btn ui-corner-all ui-shadow btn-danger">
+                <i class="fa fa-trash"></i> Supprimer
+            </a>
+        </div>
+
+        <!-- POPUP DE CONFIRMATION (doit être dans la page qui l'utilise) -->
+        <div data-role="popup" id="popup-confirmer" data-theme="b" class="ui-corner-all">
+            <div data-role="header" data-theme="b">
+                <h1>Confirmation</h1>
+            </div>
+            <div data-role="content">
+                <p id="popup-message">Voulez-vous supprimer ce contact ?</p>
+                <a href="#" id="popup-confirmer-oui" class="ui-btn ui-corner-all ui-shadow ui-btn-b ui-btn-inline">Oui</a>
+                <a href="#" data-rel="back" class="ui-btn ui-corner-all ui-shadow ui-btn-inline">Non</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== PAGE: MODIFIER UN CONTACT ===== -->
+<div data-role="page" id="page-modifier">
+
+    <div data-role="header" data-theme="b">
+        <a href="#page-detail" data-icon="back" data-rel="back">Retour</a>
+        <h1><i class="fa fa-edit"></i> Modifier Contact</h1>
+    </div>
+
+    <div data-role="content">
+        <form id="form-modifier">
+            <input type="hidden" id="edit-contact-id" />
+
+            <div class="form-avatar">
+                <div class="avatar-cercle" id="avatar-modifier">
+                    <i class="fa fa-user fa-3x"></i>
+                </div>
+            </div>
+
+            <div data-role="fieldcontain">
+                <fieldset data-role="controlgroup">
+                    <legend>Informations personnelles</legend>
+                    <div class="champ-groupe">
+                        <label for="edit-prenom">Prénom</label>
+                        <input type="text" id="edit-prenom" placeholder="Prénom" />
+                    </div>
+                    <div class="champ-groupe">
+                        <label for="edit-nom">Nom</label>
+                        <input type="text" id="edit-nom" placeholder="Nom de famille" />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div data-role="fieldcontain">
+                <fieldset data-role="controlgroup">
+                    <legend>Coordonnées</legend>
+                    <div class="champ-groupe">
+                        <label for="edit-tel-mobile">Téléphone mobile</label>
+                        <input type="tel" id="edit-tel-mobile" placeholder="+237 6XX XX XX XX" />
+                    </div>
+                    <div class="champ-groupe">
+                        <label for="edit-tel-fixe">Téléphone fixe</label>
+                        <input type="tel" id="edit-tel-fixe" placeholder="+237 2XX XX XX XX" />
+                    </div>
+                    <div class="champ-groupe">
+                        <label for="edit-email">Email</label>
+                        <input type="email" id="edit-email" placeholder="email@exemple.com" />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div data-role="fieldcontain">
+                <fieldset data-role="controlgroup">
+                    <legend>Adresse</legend>
+                    <div class="champ-groupe">
+                        <label for="edit-adresse">Adresse</label>
+                        <input type="text" id="edit-adresse" placeholder="Rue, Ville, Pays" />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div data-role="fieldcontain">
+                <fieldset data-role="controlgroup">
+                    <legend>Organisation</legend>
+                    <div class="champ-groupe">
+                        <label for="edit-organisation">Organisation / Entreprise</label>
+                        <input type="text" id="edit-organisation" placeholder="Nom de l'entreprise" />
+                    </div>
+                    <div class="champ-groupe">
+                        <label for="edit-poste">Poste / Titre</label>
+                        <input type="text" id="edit-poste" placeholder="Directeur, Ingénieur..." />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="btn-actions">
+                <button type="submit" class="ui-btn ui-btn-b ui-corner-all ui-shadow btn-sauvegarder">
+                    <i class="fa fa-save"></i> Mettre à jour
+                </button>
+                <button type="button" id="btn-annuler-modif" class="ui-btn ui-corner-all ui-shadow btn-effacer">
+                    <i class="fa fa-times"></i> Annuler
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== PAGE: À PROPOS ===== -->
+<div data-role="page" id="page-apropos">
+
+    <div data-role="header" data-theme="b">
+        <a href="#page-liste" data-icon="back" data-rel="back">Retour</a>
+        <h1>À propos</h1>
+    </div>
+
+    <div data-role="content">
+        <div class="apropos-container">
+            <div class="apropos-logo">
+                <i class="fa fa-address-book fa-5x" style="color:#0078d4;"></i>
+            </div>
+            <h2>Gestion des Contacts</h2>
+            <p class="version">Version 1.0.0</p>
+
+            <ul data-role="listview" data-inset="true" class="apropos-liste">
+                <li data-icon="false">
+                    <h3>Développeur</h3>
+                    <p>Japhet Mokoumbou</p>
+                </li>
+                <li data-icon="false">
+                    <h3>Email</h3>
+                    <p>japhetmokoumbou10@gmail.com</p>
+                </li>
+                <li data-icon="false">
+                    <h3>Technologie</h3>
+                    <p>Apache Cordova + jQuery Mobile</p>
+                </li>
+                <li data-icon="false">
+                    <h3>Fonctionnalités</h3>
+                    <p>Lister, ajouter, modifier et supprimer des contacts téléphoniques</p>
+                </li>
+            </ul>
+
+            <div class="apropos-features">
+                <div class="feature-item">
+                    <i class="fa fa-list"></i>
+                    <span>Liste des contacts</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa fa-user-plus"></i>
+                    <span>Ajouter un contact</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa fa-edit"></i>
+                    <span>Modifier un contact</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa fa-trash"></i>
+                    <span>Supprimer un contact</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa fa-search"></i>
+                    <span>Recherche rapide</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fa fa-phone"></i>
+                    <span>Appel direct</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div data-role="footer" data-position="fixed" data-theme="b">
+        <div data-role="navbar">
+            <ul>
+                <li><a href="#page-liste" data-icon="home">Accueil</a></li>
+                <li><a href="#page-ajouter" data-icon="plus">Nouveau</a></li>
+                <li><a href="#page-apropos" class="ui-btn-active" data-icon="info">À propos</a></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-1.11.3.min.js"></script>
+<script src="https://code.jquery.com/mobile/1.4.5/jquery.mobile-1.4.5.min.js"></script>
+<script src="cordova.js"></script>
+<script src="js/index.js"></script>
+
+</body>
+</html>
